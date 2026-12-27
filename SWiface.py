@@ -285,7 +285,7 @@ def compbuildtable(ogntable, clist, prt=False):
 
 
 #----------------------ogn_SilentWingsInterface.py start-----------------------
-pgmversion = 'V2.13'			# June 2026
+pgmversion = 'V2.14'			# June 2026
 print("\n\n")
 print("Start OGN Silent Wings Interface "+pgmversion)
 print("======================================")
@@ -327,6 +327,7 @@ if getinfoairport (config.location_name) != None:
    city=info['city']
    country=info['country']
    tz=info['tz']
+   airportCode=True
    
 else:
    print ("Airport code not found:", config.location_name)
@@ -335,27 +336,37 @@ else:
    city='Paris'
    country='France'
    tz = 'Europe/Paris'
+   airportCode=False
 
 tz_tz = pytz.timezone(tz)		# time zone of the competition site
 print("Location coordinates:", location_latitude, location_longitude, "at: ", config.location_name, country, city, tz)
 
+sunriseset = getSunriseSunset(location_latitude, location_longitude, tz)
+sunrise = sunriseset['sunrise']
+sunset = sunriseset['sunset']
+print("Sunrise:", sunrise, "Sunset:", sunset)
 # --------------------------------------#
-print('====== astral information ======')
-l = astral.LocationInfo(city, country, tz, location_latitude, location_longitude)
-print((
+if airportCode:				# only if we have an airport code, we can get the sunrise and sunset times
+   l = astral.LocationInfo(city, country, tz, location_latitude, location_longitude)
+   print('====== astral information ======')
+   duskTime=None
+   print((l))				# print the location information
     f"Information for {l.name}/{l.region}\n"
     f"Timezone: {l.timezone}\n"
     f"Latitude: {l.latitude:.02f}; Longitude: {l.longitude:.02f}\n"
-))
-try:
-   s = astral.sun.sun(l.observer, date=date.today())
-   dusk=s['dusk']
-   duskTime=  dusk.astimezone(tz_tz)		# check if we are beyond the DUSK
-   print("Dusk is at:", s['dusk'], "UTC and Local Time:", duskTime)	# tell the dusk time
-except Exception as e:
-   print("Error computing dusk time:", e)
-   duskTime=None
+   ))
+   try:					# get the dusk time for the location
+      s = astral.sun.sun(l.observer, date=date.today())a
+      print('Dusk:', s['dusk'])
+      dusk=s['dusk']
+      duskTime=  dusk.astimezone(tz_tz)		# check if we are beyond the DUSK
+      print("Dusk is at:", s['dusk'], "and the UTC and Local Time:", duskTime)	# tell the dusk time
+   except Exception as e:
+      print("Error computing dusk time:", e)
+      duskTime=None
+
 # ---------------------------------------------------------------
+
 DBpath 	= config.DBpath
 DBhost 	= config.DBhost
 DBuser 	= config.DBuser
