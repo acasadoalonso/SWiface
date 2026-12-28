@@ -461,7 +461,7 @@ curs = conn.cursor()                    # set the cursor
 date    = datetime.now()
 tz      = TimezoneFinder()
 timezone= tz.timezone_at(lng=float(location_longitude), lat=float(location_latitude))
-zone    = zoneinfo.ZoneInfo(timezone)		
+zone    = ZoneInfo(timezone)		
 yy=int(dte[0:2])
 mm=int(dte[2:4])
 dd=int(dte[4:6])
