@@ -350,13 +350,13 @@ if airportCode:				# only if we have an airport code, we can get the sunrise and
    l = astral.LocationInfo(city, country, tz, location_latitude, location_longitude)
    print('====== astral information ======')
    duskTime=None
-   print((l))				# print the location information
+   print((				# print the location information
     f"Information for {l.name}/{l.region}\n"
     f"Timezone: {l.timezone}\n"
     f"Latitude: {l.latitude:.02f}; Longitude: {l.longitude:.02f}\n"
    ))
    try:					# get the dusk time for the location
-      s = astral.sun.sun(l.observer, date=date.today())a
+      s = astral.sun.sun(l.observer, date=date.today())
       print('Dusk:', s['dusk'])
       dusk=s['dusk']
       duskTime=  dusk.astimezone(tz_tz)		# check if we are beyond the DUSK
@@ -528,7 +528,7 @@ sock_file = sock.makefile(mode='rw')
 
 APRSversion=sock_file.readline()	# read the server response to the login
 print("APRS Version:", APRSversion)	# print the server response to the login
-if APRSversion == "# Server full"):	# if the server is full, exit
+if APRSversion == "# Server full":	# if the server is full, exit
     print("Server full, exiting")
     exit (-1)
 elif APRSversion == "# Invalid passcode":
