@@ -474,6 +474,7 @@ elif OGNT:				# if we need aggregation of FLARM and OGN trackers data
        print("OGN Tracker Pair table from DB:\n",ognttable, "\n")
 #print ("CCC", clist)
 server=config.APRS_SERVER_HOST
+
 if server == ' ':
    server=findfastestaprs() 		#server="aprs.glidernet.org"
 					# create socket & connect to server
@@ -484,7 +485,8 @@ try:
 except:
     print ("problems connecting to APRS:", server)
     exit (-1)
-print("Socket sock connected", server)
+
+print("Socket sock connected", server, "\n")# report the connection to the APRS server
 
 
 					# logon to OGN APRS network
@@ -512,19 +514,30 @@ else:
        #print ("TTT", location_latitude, location_longitude)
        filter = "filter r/%f/%f/250 \n"%(location_latitude, location_longitude) # filter for 250 km around the location
        login = 'user %s pass %s vers Silent-Wings-Interface %s ' % (config.APRS_USER, config.APRS_PASSCODE, pgmversion)+filter 			   # login with the filter for 250 km around the location
-#print("APRS Login request:", login)     # for control print the login sent
+print("APRS Login request:", login)     # for control print the login sent
 
 login=login.encode(encoding='utf-8', errors='strict') 
-sock.send(login)    			# login into the APRS server
+try: 
+   sock.send(login)    			# login into the APRS server
+except Exception as e:
+   print("Error sending login to APRS server:", e)
+   exit (-1)
 
 					# Make the connection to the server
 sock_file = sock.makefile(mode='rw')
 
-print("APRS Version:", sock_file.readline())
-sleep(2)
+APRSversion=sock_file.readline()	# read the server response to the login
+print("APRS Version:", APRSversion)	# print the server response to the login
+if APRSversion == "# Server full"):	# if the server is full, exit
+    print("Server full, exiting")
+    exit (-1)
+elif APRSversion == "# Invalid passcode":
+    print("Invalid passcode, exiting")
+    exit (-1)
+sleep(2)				# wait 2 seconds before starting to read the data from the server
 					# for control print the login sent and get the response
-print("APRS Login requested:", login)
-print("APRS Login reply:  ", sock_file.readline())
+print("APRS Login requested:", login)	# show the login request sent to the server
+print("APRS Login reply:  ", sock_file.readline()) # show the login reply from the server
 
 start_time = time.time()  		# get the start and local times
 local_time = datetime.now()
