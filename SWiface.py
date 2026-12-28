@@ -32,7 +32,7 @@ try:
         import zoneinfo
 except ImportError:
         from backports import zoneinfo
-import astral, astral.suna
+import astral, astral.sun
 from astral import Observer
 from astral.sun import sunrise, sunset
 # --------------------------------------#
