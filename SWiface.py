@@ -29,7 +29,7 @@ from timezonefinder import TimezoneFinder
 from dtfuncs import *
 
 try:
-        import zoneinfo
+        from zoneinfo import ZoneInfo
 except ImportError:
         from backports import zoneinfo
 import astral, astral.sun
