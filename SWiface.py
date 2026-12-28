@@ -6,6 +6,7 @@
 
 from ctypes import *
 from datetime import datetime, timedelta
+from datetime import date, timezone, tzinfo
 import socket
 import time
 import string
@@ -31,7 +32,9 @@ try:
         import zoneinfo
 except ImportError:
         from backports import zoneinfo
-import astral, astral.sun
+import astral, astral.suna
+from astral import Observer
+from astral.sun import sunrise, sunset
 # --------------------------------------#
 global compmtime
 #########################################################################
@@ -282,7 +285,28 @@ def compbuildtable(ogntable, clist, prt=False):
       #print ("CCL", cclist, "\n\n",clist, "\n\n\n", ogntable)
  return(paircnt)			# return the number of pairs
 ########################################################################
+def getSunriseSunset(latitude, longitude, tz, day=None):
+    """Return {'sunrise': datetime, 'sunset': datetime} in local time.
 
+    A value is None if that event doesn't happen on that day.
+    """
+    if isinstance(tz, str):
+        tz = ZoneInfo(tz)
+    elif not isinstance(tz, tzinfo):
+        tz = timezone(timedelta(hours=float(tz)))
+
+    day = day or date.today()
+    observer = Observer(latitude=float(latitude), longitude=float(longitude))
+
+    result = {}
+    for name, func in (("sunrise", sunrise), ("sunset", sunset)):
+        try:
+            result[name] = func(observer, date=day, tzinfo=tz)
+        except ValueError:
+            result[name] = None
+    return result
+
+########################################################################
 
 #----------------------ogn_SilentWingsInterface.py start-----------------------
 pgmversion = 'V2.14'			# December 2026
