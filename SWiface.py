@@ -285,7 +285,7 @@ def compbuildtable(ogntable, clist, prt=False):
 
 
 #----------------------ogn_SilentWingsInterface.py start-----------------------
-pgmversion = 'V2.14'			# June 2026
+pgmversion = 'V2.14'			# December 2026
 print("\n\n")
 print("Start OGN Silent Wings Interface "+pgmversion)
 print("======================================")
@@ -346,10 +346,10 @@ sunrise = sunriseset['sunrise']
 sunset = sunriseset['sunset']
 print("Sunrise:", sunrise, "Sunset:", sunset)
 # --------------------------------------#
+duskTime=None
 if airportCode:				# only if we have an airport code, we can get the sunrise and sunset times
    l = astral.LocationInfo(city, country, tz, location_latitude, location_longitude)
    print('====== astral information ======')
-   duskTime=None
    print((				# print the location information
     f"Information for {l.name}/{l.region}\n"
     f"Timezone: {l.timezone}\n"
@@ -575,13 +575,13 @@ date = datetime.now()
 
 #
 #-----------------------------------------------------------------
-# Initialise API for computing sunrise and sunset
+# Main loop to read the data from the APRS server and process it
 #-----------------------------------------------------------------
 #
 
 try:
 
-    while True:
+    while True:				# loop forever, until we get a keyboard interrupt
         date      = naive_utcnow()	# time of the server
         localdate = datetime.now()	# time of the server
         # if it is past the sunset 
