@@ -365,15 +365,15 @@ else:
 tz_tz = pytz.timezone(tz)		# time zone of the competition site
 print("Location coordinates:", location_latitude, location_longitude, "at: ", config.location_name, country, city, tz)
 
-sunriseset = getSunriseSunset(location_latitude, location_longitude, tz)
+print('====== astral information ======')
+sunriseset = getSunriseSunset(location_latitude, location_longitude, tz) # get sunrise and sunset times
 sunrise = sunriseset['sunrise']
-sunset = sunriseset['sunset']
-print("Sunrise:", sunrise, "Sunset:", sunset)
-# --------------------------------------#
+sunset  = sunriseset['sunset']
+print("Sunrise:", sunrise, "Sunset:", sunset)	# print sunrise and sunset times
+# ----------------------------------------------------------------------------------------------#
 duskTime=None
 if airportCode:				# only if we have an airport code, we can get the sunrise and sunset times
    l = astral.LocationInfo(city, country, tz, location_latitude, location_longitude)
-   print('====== astral information ======')
    print((				# print the location information
     f"Information for {l.name}/{l.region}\n"
     f"Timezone: {l.timezone}\n"
@@ -383,12 +383,12 @@ if airportCode:				# only if we have an airport code, we can get the sunrise and
       s = astral.sun.sun(l.observer, date=date.today())
       print('Dusk:', s['dusk'])
       dusk=s['dusk']
-      duskTime=  dusk.astimezone(tz_tz)		# check if we are beyond the DUSK
+      duskTime=  dusk.astimezone(tz_tz)	# check if we are beyond the DUSK
       print("Dusk is at:", s['dusk'], "and the UTC and Local Time:", duskTime)	# tell the dusk time
    except Exception as e:
       print("Error computing dusk time:", e)
-      duskTime=None
-
+      duskTime=None			# no dusk time available
+print('=====================================')
 # ---------------------------------------------------------------
 
 DBpath 	= config.DBpath
